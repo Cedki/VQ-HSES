@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Follow-Up ET VP HSE&S · CENIT</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090c12;--s1:#0f1219;--s2:#161b25;--s3:#1c2230;--bd:#232a38;--bd2:#2d3549;
+  --tx:#dde3f0;--mu:#5b677e;--mu2:#8590a6;
+  --gr:#22c55e;--bl:#3b82f6;--pu:#8b5cf6;--or:#f59e0b;--rd:#ef4444;--pi:#ec4899;--cy:#06b6d4;
+  --ac:#6366f1;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:13px;line-height:1.5;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:50px;background:var(--s1);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:200;}
+.logo{font-size:13px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;}
+.logo span{color:var(--mu2);font-weight:400;}
+.tabs{display:flex;gap:2px;overflow-x:auto;}
+.tab{padding:6px 15px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--mu2);border:1px solid transparent;transition:all .15s;white-space:nowrap;}
+.tab:hover{color:var(--tx);background:var(--s2);}
+.tab.active{background:var(--ac);color:#fff;}
+.topbar-meta{font-size:11px;color:var(--mu);white-space:nowrap;}
+
+.main{padding:18px 20px 40px;max-width:1440px;margin:0 auto;}
+.panel{display:none;animation:fi .2s ease;}
+.panel.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* KPIs */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px;}
+.kpi{background:var(--s1);border:1px solid var(--bd);border-radius:11px;padding:15px 16px;position:relative;overflow:hidden;}
+.kpi-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--mu2);margin-bottom:7px;}
+.kpi-val{font-size:2.1rem;font-weight:900;line-height:1;}
+.kpi-sub{font-size:10px;color:var(--mu);margin-top:3px;}
+.kpi-ico{position:absolute;right:12px;top:12px;font-size:18px;opacity:.35;}
+.kpi.c-gr{border-top:2px solid var(--gr);}.kpi.c-gr .kpi-val{color:var(--gr);}
+.kpi.c-bl{border-top:2px solid var(--bl);}.kpi.c-bl .kpi-val{color:#60a5fa;}
+.kpi.c-rd{border-top:2px solid var(--rd);}.kpi.c-rd .kpi-val{color:#f87171;}
+.kpi.c-or{border-top:2px solid var(--or);}.kpi.c-or .kpi-val{color:#fbbf24;}
+.kpi.c-tx{border-top:2px solid var(--bd2);}.kpi.c-tx .kpi-val{color:var(--tx);}
+
+/* FILTER */
+.fbar{background:var(--s1);border:1px solid var(--bd);border-radius:11px;padding:12px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:9px;}
+.frow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.flbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mu);width:48px;flex-shrink:0;}
+.chip{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--bd);color:var(--mu2);background:transparent;transition:all .15s;white-space:nowrap;user-select:none;}
+.chip:hover{color:var(--tx);border-color:var(--bd2);}
+.chip.on{color:#fff;border-color:transparent;}
+.chip[data-e="Todos"].on,.chip[data-t="Todos"].on{background:var(--s3);color:var(--tx);border-color:var(--bd2);}
+.chip[data-e="Vencido"].on{background:var(--rd);}
+.chip[data-e="Revisar"].on{background:#f97316;}
+.chip[data-e="Por Vencer"].on{background:#eab308;color:#000;}
+.chip[data-e="En progreso"].on{background:var(--bl);}
+.chip[data-e="Sucesiva"].on{background:var(--pu);}
+.chip[data-e="Extemporáneo"].on{background:var(--or);color:#000;}
+.chip[data-e="Cumplido"].on{background:var(--gr);color:#000;}
+.chip[data-t].on{background:var(--ac);}
+.fright{margin-left:auto;}
+select.fsel{background:var(--s2);border:1px solid var(--bd);color:var(--tx);border-radius:7px;padding:6px 10px;font-size:12px;font-family:'Inter',sans-serif;outline:none;cursor:pointer;}
+select.fsel option{background:#1c2230;}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:280px 1fr;gap:12px;margin-bottom:14px;}
+.cbox{background:var(--s1);border:1px solid var(--bd);border-radius:11px;padding:16px 18px;}
+.cbox h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mu2);margin-bottom:13px;}
+.ebar{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+.ebar .el{font-size:11px;color:var(--mu2);width:105px;flex-shrink:0;display:flex;align-items:center;gap:5px;}
+.ebar .et{flex:1;height:21px;background:var(--s2);border-radius:4px;overflow:hidden;}
+.ebar .ef{height:100%;border-radius:4px;display:flex;align-items:center;padding:0 7px;font-size:11px;font-weight:700;color:#fff;min-width:22px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.ebar .ef.dk{color:#000;}
+.srow{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.srow .sl{font-size:11px;color:var(--mu2);width:82px;flex-shrink:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.strack{flex:1;height:19px;display:flex;border-radius:4px;overflow:hidden;}
+.sseg{height:100%;transition:width .7s;}
+.stot{font-size:11px;color:var(--mu2);width:22px;text-align:right;flex-shrink:0;}
+.sleg{display:flex;gap:10px;margin-top:11px;flex-wrap:wrap;}
+.sleg-i{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--mu2);}
+.sleg-d{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+
+/* TIPO */
+.tipo-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px;}
+.tcard{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:13px 15px;text-align:center;}
+.tcard .tv{font-size:1.75rem;font-weight:900;}
+.tcard .tl{font-size:9px;color:var(--mu2);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+
+/* DETAIL */
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.dhead h4{font-size:12px;font-weight:700;}
+.sbtns{display:flex;gap:5px;}
+.sbtn{padding:4px 11px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--bd);color:var(--mu2);background:transparent;transition:all .15s;}
+.sbtn:hover{color:var(--tx);}
+.sbtn.on{background:var(--s2);color:var(--tx);border-color:var(--bd2);}
+.ditem{display:grid;grid-template-columns:92px 1fr auto auto auto;align-items:center;gap:12px;padding:9px 13px;border-bottom:1px solid var(--bd);transition:background .1s;cursor:default;}
+.ditem:first-child{border-top:1px solid var(--bd);border-radius:10px 10px 0 0;}
+.ditem:last-child{border-radius:0 0 10px 10px;border-bottom:none;}
+.ditem:hover{background:var(--s2);}
+.dn{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dr{font-size:11px;color:var(--mu2);white-space:nowrap;}
+.dd{font-size:11px;color:var(--mu);white-space:nowrap;text-align:right;}
+.nodata{padding:30px;text-align:center;color:var(--mu);}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+.p-cu{background:rgba(34,197,94,.15);color:#4ade80;}.p-pr{background:rgba(59,130,246,.15);color:#60a5fa;}
+.p-su{background:rgba(139,92,246,.15);color:#a78bfa;}.p-ex{background:rgba(245,158,11,.15);color:#fbbf24;}
+.p-ve{background:rgba(239,68,68,.2);color:#f87171;}.p-re{background:rgba(249,115,22,.15);color:#fb923c;}
+.p-pv{background:rgba(234,179,8,.15);color:#facc15;}.p-es{background:rgba(99,102,241,.15);color:#818cf8;}
+.p-ps{background:rgba(245,158,11,.15);color:#fbbf24;}.p-op{background:rgba(6,182,212,.15);color:#22d3ee;}
+.p-mc{background:rgba(236,72,153,.15);color:#f472b6;}.p-rg{background:rgba(249,115,22,.15);color:#fb923c;}
+
+/* TABLE */
+.tfilt{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+.tfilt input{background:var(--s1);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:7px 13px;font-size:12px;font-family:'Inter',sans-serif;outline:none;min-width:210px;flex:1;}
+.tfilt input::placeholder{color:var(--mu);}
+.twrap{overflow-x:auto;border-radius:11px;border:1px solid var(--bd);}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{padding:10px 13px;text-align:left;background:var(--s2);color:var(--mu2);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none;white-space:nowrap;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:1;}
+thead th:hover{color:var(--tx);}
+tbody td{padding:8px 13px;border-bottom:1px solid var(--bd);color:var(--tx);}
+tbody tr:hover td{background:var(--s2);}
+tbody tr:last-child td{border-bottom:none;}
+.tc-name{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tc-obs{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu2);font-size:11px;}
+.cnt{font-size:11px;color:var(--mu);margin-bottom:8px;}
+
+/* PROFESIONALES */
+.prof-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.prof-hdr h2{font-size:1.1rem;font-weight:800;}
+.prof-hdr input{background:var(--s1);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:7px 13px;font-size:12px;font-family:'Inter',sans-serif;outline:none;width:220px;}
+.prof-hdr input::placeholder{color:var(--mu);}
+.prof-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:18px;}
+.ps-card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:13px 15px;text-align:center;}
+.ps-v{font-size:1.6rem;font-weight:900;color:var(--tx);}
+.ps-l{font-size:9px;color:var(--mu2);text-transform:uppercase;letter-spacing:.4px;margin-top:2px;}
+.prof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;}
+.pcard{background:var(--s1);border:1px solid var(--bd);border-radius:13px;overflow:hidden;transition:border-color .2s;}
+.pcard:hover{border-color:var(--bd2);}
+.pc-head{padding:15px 18px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;}
+.pc-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;color:#fff;}
+.pc-info{flex:1;overflow:hidden;}
+.pc-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pc-grp{font-size:11px;color:var(--mu2);margin-top:1px;}
+.pc-badge{font-size:22px;font-weight:900;color:var(--mu2);}
+.pc-stats{display:grid;grid-template-columns:repeat(4,1fr);padding:11px 18px;gap:4px;border-bottom:1px solid var(--bd);}
+.pc-stat{text-align:center;}
+.pc-sv{font-size:1.25rem;font-weight:900;line-height:1;}
+.pc-sl{font-size:9px;color:var(--mu2);text-transform:uppercase;letter-spacing:.3px;margin-top:2px;}
+.pc-bar{padding:9px 18px;border-bottom:1px solid var(--bd);}
+.pc-bl{font-size:10px;color:var(--mu2);margin-bottom:5px;display:flex;justify-content:space-between;}
+.pc-track{height:8px;background:var(--s2);border-radius:4px;overflow:hidden;display:flex;}
+.pc-seg{height:100%;transition:width .7s;}
+.pc-tasks{padding:10px 18px 14px;}
+.pc-tl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mu2);margin-bottom:8px;}
+.pt-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:11px;}
+.pt-item:last-child{border-bottom:none;}
+.pt-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.pt-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c0c8da;}
+.pt-date{font-size:10px;color:var(--mu);white-space:nowrap;}
+.pc-alerta{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:6px;padding:5px 10px;font-size:11px;color:#f87171;margin:0 18px 10px;font-weight:600;}
+
+/* ESTRATEGIA */
+.strat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.sbox{background:var(--s1);border:1px solid var(--bd);border-radius:11px;padding:18px;}
+.sbox h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mu2);margin-bottom:14px;}
+.ci{background:var(--s2);border:1px solid var(--bd);border-left:3px solid var(--rd);border-radius:8px;padding:10px 13px;margin-bottom:7px;}
+.ci.am{border-left-color:var(--or);}
+.ci.gr{border-left-color:var(--gr);}
+.ci-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:3px;}
+.ci-name{font-size:12px;font-weight:600;flex:1;}
+.ci-meta{font-size:11px;color:var(--mu2);}
+.ci-obs{font-size:11px;color:var(--mu2);margin-top:5px;border-top:1px solid var(--bd);padding-top:5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+@media(max-width:900px){
+  .kpi-row{grid-template-columns:repeat(3,1fr);}
+  .charts-row{grid-template-columns:1fr;}
+  .strat-grid{grid-template-columns:1fr;}
+  .tipo-row{grid-template-columns:repeat(3,1fr);}
+  .prof-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:18px;overflow:hidden;min-width:0;">
+    <div class="logo">Follow-Up ET <span>VP HSE&amp;S · CENIT</span></div>
+    <div class="tabs">
+      <div class="tab active" onclick="goTab('dash',this)">📊 Dashboard</div>
+      <div class="tab" onclick="goTab('prof',this)">👤 Profesionales</div>
+      <div class="tab" onclick="goTab('estrat',this)">🎯 Análisis Estratégico</div>
+      <div class="tab" onclick="goTab('tabla',this)">📋 Tabla Completa</div>
+    </div>
+  </div>
+  <div class="topbar-meta">Corte: 19 Mar 2026</div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="panel active" id="p-dash">
+  <div class="kpi-row" id="kpis"></div>
+  <div class="fbar">
+    <div class="frow">
+      <span class="flbl">ESTADO</span>
+      <div id="chips-e" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+      <div class="fright"><select class="fsel" id="sel-resp" onchange="render()"><option value="">Todos los responsables</option></select></div>
+    </div>
+    <div class="frow">
+      <span class="flbl">TIPO</span>
+      <div id="chips-t" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+  <div class="charts-row">
+    <div class="cbox"><h4>Distribución por Estado</h4><div id="ch-estado"></div></div>
+    <div class="cbox">
+      <h4>Carga por Responsable</h4>
+      <div id="ch-resp" style="max-height:260px;overflow-y:auto;padding-right:4px;"></div>
+      <div class="sleg" id="sleg"></div>
+    </div>
+  </div>
+  <div class="tipo-row" id="tipo-row"></div>
+  <div class="dhead">
+    <h4 id="d-count">Detalle</h4>
+    <div class="sbtns">
+      <div class="sbtn on" onclick="setSort('estado',this)">Estado</div>
+      <div class="sbtn" onclick="setSort('dias_n',this)">Días</div>
+      <div class="sbtn" onclick="setSort('responsable',this)">Responsable</div>
+    </div>
+  </div>
+  <div id="dlist"></div>
+</div>
+
+<!-- PROFESIONALES -->
+<div class="panel" id="p-prof">
+  <div class="prof-hdr">
+    <h2>Carga de Asignaciones por Profesional</h2>
+    <input type="text" id="prof-q" placeholder="🔍 Buscar profesional…" oninput="renderProf()">
+  </div>
+  <div class="prof-summary" id="prof-summary"></div>
+  <div class="prof-grid" id="prof-grid"></div>
+</div>
+
+<!-- ESTRATEGIA -->
+<div class="panel" id="p-estrat">
+  <div class="strat-grid">
+    <div class="sbox"><h4>🔴 Vencidos y Críticos</h4><div id="s-crit"></div></div>
+    <div class="sbox"><h4>⏰ Próximos a Vencer (≤15 días)</h4><div id="s-prox"></div></div>
+  </div>
+  <div class="strat-grid">
+    <div class="sbox"><h4>🔄 En Revisión</h4><div id="s-rev"></div></div>
+    <div class="sbox"><h4>✅ Últimos Cumplidos</h4><div id="s-cum"></div></div>
+  </div>
+</div>
+
+<!-- TABLA -->
+<div class="panel" id="p-tabla">
+  <div class="tfilt">
+    <input type="text" id="tq" placeholder="🔍  Buscar asignación, responsable, grupo…" oninput="renderTabla()">
+    <select class="fsel" id="te" onchange="renderTabla()">
+      <option value="">Todos los estados</option>
+      <option>Cumplido</option><option>En progreso</option><option>Sucesiva</option>
+      <option>Extemporáneo</option><option>Vencido</option><option>Revisar</option><option>Por Vencer</option>
+    </select>
+    <select class="fsel" id="tg" onchange="renderTabla()"><option value="">Todos los grupos</option></select>
+    <select class="fsel" id="tt" onchange="renderTabla()">
+      <option value="">Todos los tipos</option>
+      <option>Estratégico</option><option>Presupuestal</option><option>Operativo</option>
+      <option>Mejora Continua</option><option>Regulatorio</option>
+    </select>
+  </div>
+  <p class="cnt" id="tcnt"></p>
+  <div class="twrap">
+    <table>
+      <thead><tr>
+        <th onclick="ts('estado')">Estado ↕</th>
+        <th onclick="ts('asignacion')">Asignación ↕</th>
+        <th onclick="ts('grupo')">Grupo ↕</th>
+        <th onclick="ts('responsable')">Responsable ↕</th>
+        <th onclick="ts('tipo')">Tipo ↕</th>
+        <th onclick="ts('fecha_fin')">Fecha Fin ↕</th>
+        <th onclick="ts('dias_n')">Días ↕</th>
+        <th>Observación</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script>
+const RAW=[{"asignacion":"Acta de conclusiones sistemáticas Gerencia HSE","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Gestión HSE","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente los Martes"},{"asignacion":"Actualización de la base de datos de los contratos de la VP HSE+S","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"2026-04-20","estado":"En progreso","dias_restantes":"32","grupo":"Contratos & Convenios","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Pendiente validar con William las fechas en que se actualizará la base de datos."},{"asignacion":"Actualización informe de auditorias","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Auditoría & Conocimiento","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Excel ya quedo listo. Pendiente revisar con William las acciones vencidas."},{"asignacion":"Actualización Procedimiento e Instructivo de investigación de incidentes","tipo":"Estratégico","responsable":"Laura Bermúdez","fecha_fin":"2026-09-30","estado":"En progreso","dias_restantes":"195","grupo":"Desempeño & Informes","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":""},{"asignacion":"Actualizar Repositorio de Intermediación","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"2026-02-06","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Gestión HSE","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Asignada en Sistemática 30/01/2026"},{"asignacion":"Actualizar Tablero PBI de presupuesto","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-03-09","estado":"Revisar","dias_restantes":"-10","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Media","dias_retraso":0,"observacion":"Pendiente actualización del formato Excel y el PBI con la información de cargue de IVA."},{"asignacion":"Alerta de fuga de información (Ansegtec)","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-10-03","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":12,"observacion":""},{"asignacion":"Alerta de fuga de información (Sevicol)","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-08-29","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Alertas del PCC","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Contratos & Convenios","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente en sistemática (Quincenal)"},{"asignacion":"Análisis Mensual de Viajes","tipo":"Operativo","responsable":"Equipo PPTO y Aixa","fecha_fin":"2026-03-31","estado":"En progreso","dias_restantes":"12","grupo":"Presupuesto","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Pendiente reunión con Aixa."},{"asignacion":"Avance legalización de estimados 2025","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Presupuesto","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Semanal (hasta el cierre)"},{"asignacion":"Backup y alineación SharePoint PBI con bases de datos por Gerencia","tipo":"Estratégico","responsable":"Laura Bermúdez","fecha_fin":"2026-05-30","estado":"En progreso","dias_restantes":"72","grupo":"Desempeño & Informes","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Se están cerrando ambiental y salud ocupacional"},{"asignacion":"Balance de los contratos PCC (riesgos y alertas a gerentes)","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2025-10-17","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":24,"observacion":""},{"asignacion":"Balance del Capex (Recursos 2026 entregados por proyectos)","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-02-11","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Se validó el alcance con William el 29/01/2026"},{"asignacion":"Balances de comprometidos y recursos","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-04-13","estado":"En progreso","dias_restantes":"25","grupo":"Presupuesto","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"26/02/2026: se envió el último balance"},{"asignacion":"Base de datos Contratos Ejecutado VS Cabecera SAP","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"2025-12-09","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Contratos & Convenios","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Base de la Coordinación semana de fin de año","tipo":"Estratégico","responsable":"Aixa Perdomo","fecha_fin":"2025-10-17","estado":"Cumplido","dias_restantes":"Terminado","grupo":"PQR & Operaciones","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Cierre de compromiso legal ambiental Comité HSE del 17/12/2025","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"2026-03-30","estado":"En progreso","dias_restantes":"11","grupo":"Gestión HSE","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Ambiental: Causación 2025. SO: CAPAS y ambulancias. Salud Integral: riesgo cardiovascular"},{"asignacion":"Cierre desviaciones de monitoreos ambientales","tipo":"Presupuestal","responsable":"Patricia","fecha_fin":"2025-12-31","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Ambiental","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":20,"observacion":"Se cerró con los estimados"},{"asignacion":"Cierre planes 2025","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-02-09","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"3 planes cerrados"},{"asignacion":"Cierre planes gerencias 2026","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-02-20","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Se cargaron en carpeta"},{"asignacion":"Consolidación Informes semanales Gerencia HSE","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Gestión HSE","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente los Viernes"},{"asignacion":"Constitución de agua en Santamarta (Provisión Social)","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2025-09-19","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Constitución de provisión MOU de Santa Marta","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-12-26","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":369,"observacion":"23/01/2026: Presupuesto cargado en SAP"},{"asignacion":"Consultar orden interna de viaje de cada funcionario","tipo":"Operativo","responsable":"Aixa Perdomo","fecha_fin":"2026-01-14","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"PQR & Operaciones","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":8,"observacion":"22/01/2026: Se envió correo con el cruce de información."},{"asignacion":"Continuidad de servicio de salud","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2025-08-30","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":23,"observacion":""},{"asignacion":"Conversar con Carlos Ospina temas de inversión socioambiental Voluntaria","tipo":"Presupuestal","responsable":"Alejandra Suárez","fecha_fin":"2026-02-03","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Contratos & Convenios","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Se realizó reunión con Gabriel Alberto Barrios Ávila"},{"asignacion":"Correo de estimados cierre 2025 dirigido a gerentes y supervisores","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2025-12-11","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Correo de información OxI dirigido a Carlos Ospina","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"2026-02-27","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Contratos & Convenios","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Asignada en sistemática del 12/02/2026"},{"asignacion":"Definir con Andrea Rodriguez esquema de seguimiento con Ecopetrol (Mandato)","tipo":"Estratégico","responsable":"Adriana","fecha_fin":"2026-03-12","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"10/03/2026: Se realizó reunión con Andrea Rodriguez"},{"asignacion":"Definir plantilla planes 2026 y enviar correos","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-01-09","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Entorno, HSE y Sostenibilidad entregaron planes."},{"asignacion":"Elaborar actas RAR Gestión Territorial","tipo":"Operativo","responsable":"Aixa Perdomo","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"PQR & Operaciones","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"A la fecha no se han realizado reuniones en la vigencia 2026"},{"asignacion":"Elaborar actas RAR ISA","tipo":"Operativo","responsable":"Aixa Perdomo","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"PQR & Operaciones","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"13/02/2026: Acta en trámite"},{"asignacion":"Elaborar cuadro con solicitudes para la intermediación","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"2026-12-12","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Gestión HSE","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"17/02/2026: Vía WhatsApp se solicitó al intermediario los costos."},{"asignacion":"Elaborar encuesta sobre presupuesto (FORMS) para supervisores técnicos","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-02-06","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"04/02/2026: Se elaboró. 06/02/2026: Se divulgó"},{"asignacion":"Elaborar formato de solicitud de Solped","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-02-07","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Se unificó formato de solicitud de SP's"},{"asignacion":"Elaborar inventario de Solped's 2026","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-03-31","estado":"En progreso","dias_restantes":"12","grupo":"Presupuesto","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Pendiente consolidar las SP por gerencias"},{"asignacion":"Elaborar plantilla seguimiento presupuesto 2026","tipo":"Presupuestal","responsable":"Adriana","fecha_fin":"2026-01-31","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":6,"observacion":"Plantilla asociada al informe mensual de presupuesto"},{"asignacion":"Elaborar presentación de lecciones por aprender","tipo":"Mejora Continua","responsable":"Equipo PPTO","fecha_fin":"2026-01-16","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"16/01/2026: Se envió presentación preliminar a William"},{"asignacion":"Elaborar presentación focos de gestión del plan de ARL y costos","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"2026-02-19","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Gestión HSE","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Asignada en sistemática del 12/02/2026."},{"asignacion":"Elaborar presentación presupuestal cierre 2025 y 2026","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-01-16","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":7,"observacion":"26/01/2026: Se presentó en la sistemática de la VP"},{"asignacion":"Entrega de actualización de municipios por infraestructura de Cenit","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-08-22","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Entrega de cierres de planes de mejoramiento y alertas a gerencias","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-08-22","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Entrega de informe mensual de actividades VQ","tipo":"Operativo","responsable":"Aixa Perdomo","fecha_fin":"2026-04-05","estado":"En progreso","dias_restantes":"17","grupo":"PQR & Operaciones","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":""},{"asignacion":"Entrega de informe mensual de actividades VQ","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"2026-04-05","estado":"En progreso","dias_restantes":"17","grupo":"Contratos & Convenios","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":""},{"asignacion":"Entrega de informe mensual de actividades VQ","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"2026-04-05","estado":"En progreso","dias_restantes":"17","grupo":"Gestión HSE","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":""},{"asignacion":"Entrega de informe mensual de actividades VQ","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-04-03","estado":"En progreso","dias_restantes":"15","grupo":"Presupuesto","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":""},{"asignacion":"Entrega de informe mensual de actividades VQ","tipo":"Estratégico","responsable":"Laura Bermúdez","fecha_fin":"2026-04-05","estado":"En progreso","dias_restantes":"17","grupo":"Desempeño & Informes","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":""},{"asignacion":"Entrega de informe mensual de actividades VQ","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-04-05","estado":"En progreso","dias_restantes":"17","grupo":"Auditoría & Conocimiento","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":""},{"asignacion":"Enviar correo a Carlos Ospina con recomendaciones de la RAR","tipo":"Mejora Continua","responsable":"Aixa y Alejandra","fecha_fin":"2026-02-03","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Equipo Transversal","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Asignada en sistemática 30/01/2026."},{"asignacion":"Enviar correo a finanzas sobre el cargue del IVA","tipo":"Presupuestal","responsable":"Ruddy Barragán","fecha_fin":"2026-01-05","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":18,"observacion":"Tema cerrado el 23/01/2026 cuando se realizó el cargue de IVA"},{"asignacion":"Evaluar impacto del salario mínimo en contratos vigilancia ECP Y CENIT","tipo":"Estratégico","responsable":"Adriana","fecha_fin":"2026-04-30","estado":"En progreso","dias_restantes":"42","grupo":"Presupuesto","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Pendiente tablas de incrementos salariales de ECP y CENIT 2026"},{"asignacion":"Firma hoja de vida análisis integral de riesgos","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-08-29","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":38,"observacion":""},{"asignacion":"Generación de recomendaciones reglamentos RAR y Comité HSE y Sostenibilidad","tipo":"Mejora Continua","responsable":"Alexandra, Alejandra, Aixa","fecha_fin":"2026-06-30","estado":"En progreso","dias_restantes":"103","grupo":"Equipo Transversal","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"27/02/2026: Se enviaron ajustes del reglamento HSE - RAR a la secretaría general"},{"asignacion":"Implementar sistemáticas mensuales con equipos de desempeño de filiales","tipo":"Estratégico","responsable":"Laura Bermúdez","fecha_fin":"2026-04-30","estado":"En progreso","dias_restantes":"42","grupo":"Desempeño & Informes","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"se retoma a partir de abril"},{"asignacion":"Informar al equipo PPTO el tema de las SP tipo ZRV","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Contratos & Convenios","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Se realizará divulgación cuando se requiera elaborar una SP tipo ZRV."},{"asignacion":"Informe de avance Plan HSE 2025","tipo":"Presupuestal","responsable":"Alexandra Serrano","fecha_fin":"2026-01-09","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Gestión HSE","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Cerrado con pendientes: Causación, CAPAS, chequeos ejecutivos"},{"asignacion":"Informe de control SOX","tipo":"Estratégico","responsable":"Patricia y Alejandra","fecha_fin":"2026-03-17","estado":"Vencido","dias_restantes":"-2","grupo":"Equipo Transversal","semaforo":"🔴 Rojo","prioridad":"Crítica","dias_retraso":2,"observacion":"Patricia informa que la actividad se realizará de forma mensual. Se proyecta reunión con William."},{"asignacion":"Informe de PCC 2026-2028","tipo":"Mejora Continua","responsable":"Equipo PPTO","fecha_fin":"2026-01-16","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"16/01/2026: Enviado a William."},{"asignacion":"Informe de presupuesto","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-04-07","estado":"En progreso","dias_restantes":"19","grupo":"Presupuesto","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"04/03/2026: Cerrado febrero"},{"asignacion":"Informe de problemas de ejecución presupuestal","tipo":"Regulatorio","responsable":"Equipo PPTO","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Presupuesto","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente. Pendiente definir el día de la semana"},{"asignacion":"Informe de viajes Diciembre 2025","tipo":"Operativo","responsable":"Aixa Perdomo","fecha_fin":"2026-01-13","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"PQR & Operaciones","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":28,"observacion":"10/02/2026: Jennifer entrego información para cierre de viajes del 2025."},{"asignacion":"Informe del estado de solicitudes pendientes de pedido 2026","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Presupuesto","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente (solo las SP pendientes)"},{"asignacion":"Informe del modelo de relacionamiento del 3Q","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-10-17","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":21,"observacion":""},{"asignacion":"Informe del modelo de relacionamiento del 4Q","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-02-20","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Informe semanal de PQR's y analítica de gestión","tipo":"Operativo","responsable":"Aixa Perdomo","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"PQR & Operaciones","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente en sistemática"},{"asignacion":"Informes de activos de conocimiento","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-02-20","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Se entregó HR 2026."},{"asignacion":"Informes de TBG y acuerdos de desempeño","tipo":"Estratégico","responsable":"Laura Bermúdez","fecha_fin":"2026-04-10","estado":"En progreso","dias_restantes":"22","grupo":"Desempeño & Informes","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Pendiente la definición de los objetivos de desempeño de la VP"},{"asignacion":"Pago de fundación Oleoducto Vivo (Traslado)","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2025-09-02","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":7,"observacion":""},{"asignacion":"Plan 2026 para actualización de activos de conocimiento","tipo":"Presupuestal","responsable":"Ruddy Barragán","fecha_fin":"2026-01-30","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":17,"observacion":"16/02/2026: Se envió HR y queda pendiente respuesta de ACTEC"},{"asignacion":"Plan de Comunicaciones Gerencia HSE","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Gestión HSE","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"06/03/2026: Se definió la estrategia de comunicaciones para la gerencia HSE y la VP."},{"asignacion":"Planeación de capacitación del Manual de Delegación de Autoridad MDA","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-04-30","estado":"En progreso","dias_restantes":"42","grupo":"Auditoría & Conocimiento","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Fecha actual: 30/04/2026"},{"asignacion":"Plantilla Presupuesto Versión Final (reuniones con zonas)","tipo":"Presupuestal","responsable":"Equipo PPTO","fecha_fin":"2025-09-19","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"PQR's a vencer en el día","tipo":"Estratégico","responsable":"Aixa Perdomo","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"PQR & Operaciones","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Solo enviar cuando hayan PQR's a vencer"},{"asignacion":"Presentación agenda típica de la VP HSE+S","tipo":"Regulatorio","responsable":"Aixa Perdomo","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"PQR & Operaciones","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente en sistemática"},{"asignacion":"Presentación de informes semanales HSE (junta directiva, comité directivo)","tipo":"Estratégico","responsable":"Laura Bermúdez","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Desempeño & Informes","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente en sistemática"},{"asignacion":"Presentación de visión Zero para junta directiva","tipo":"Regulatorio","responsable":"Alexandra Serrano","fecha_fin":"2026-02-04","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Gestión HSE","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Asignada en Sistemática 30/01/2026"},{"asignacion":"Presentación del Análisis de PQR's 2025","tipo":"Regulatorio","responsable":"Aixa Perdomo","fecha_fin":"2026-01-19","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"PQR & Operaciones","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":18,"observacion":"Pendiente revisión de borrador con William"},{"asignacion":"Presentación estimados (capacitación supervisores técnicos)","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-03-23","estado":"Revisar","dias_restantes":"4","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Media","dias_retraso":0,"observacion":"No se puede cumplir porque es festivo"},{"asignacion":"Presentación liberaciones y soportes SAP (capacitación supervisores técnicos)","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-03-30","estado":"Revisar","dias_restantes":"11","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Media","dias_retraso":0,"observacion":"Revisar pues cae semana santa."},{"asignacion":"Presentación planeación de presupuesto (capacitación supervisores técnicos)","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-04-17","estado":"En progreso","dias_restantes":"29","grupo":"Presupuesto","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":""},{"asignacion":"Presentación y acta Comité HSE","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"2026-04-16","estado":"En progreso","dias_restantes":"28","grupo":"Gestión HSE","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Comité 17/02/2026: Pendiente firma del acta por los integrantes"},{"asignacion":"Presentación y acta RAR HSE","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"2026-03-19","estado":"Por Vencer","dias_restantes":"0","grupo":"Gestión HSE","semaforo":"🟡 Amarillo","prioridad":"Alta","dias_retraso":0,"observacion":"Se proyecta reunión para el 19/03/2026"},{"asignacion":"Programar espacios de rendición de cuentas estratégicos VP HSE+S (2026)","tipo":"Presupuestal","responsable":"Aixa Perdomo","fecha_fin":"2026-01-31","estado":"Cumplido","dias_restantes":"Terminado","grupo":"PQR & Operaciones","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Se citó el espacio del comité de monitoreo y seguimiento."},{"asignacion":"Propuesta de mejoras al proceso de PQR's","tipo":"Mejora Continua","responsable":"Aixa Perdomo","fecha_fin":"2026-02-28","estado":"Vencido","dias_restantes":"-19","grupo":"PQR & Operaciones","semaforo":"🔴 Rojo","prioridad":"Crítica","dias_retraso":19,"observacion":"El tema sigue en revisión con William. Pendiente definir nueva fecha de cierre."},{"asignacion":"Proyección Estimados 2025","tipo":"Presupuestal","responsable":"Equipo PPTO","fecha_fin":"2025-12-12","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"12/12/2025 Cierre equipo Transversal"},{"asignacion":"Proyección presupuestal 2026","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-04-13","estado":"En progreso","dias_restantes":"25","grupo":"Presupuesto","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Asignada sistemática del 27/02/2026"},{"asignacion":"Proyección presupuestal por zonas","tipo":"Presupuestal","responsable":"Equipo PPTO","fecha_fin":"2025-12-05","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Proyectar memorandos de asignación de presupuesto","tipo":"Presupuestal","responsable":"Equipo PPTO","fecha_fin":"2026-01-09","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":7,"observacion":"02/02/2026: Cerrado HSE, SSFF y Sostenibilidad"},{"asignacion":"Realizar reunión con Daniel Mendez para revisar cifras de causación de ISA","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2026-01-09","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":11,"observacion":"Se realizaron reuniones los días 20 y 22 de enero de 2026."},{"asignacion":"Reporte de indicadores proactivos","tipo":"Estratégico","responsable":"Laura Bermúdez","fecha_fin":"2026-04-01","estado":"En progreso","dias_restantes":"13","grupo":"Desempeño & Informes","semaforo":"🟢 Verde","prioridad":"Media","dias_retraso":0,"observacion":"Se retoma a partir de Abril"},{"asignacion":"Reporte de traslados","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-03-13","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"13/02/2026: Se generó reporte de traslados"},{"asignacion":"Reunión de presupuesto con Andrea, Amanda y Gonzalo","tipo":"Presupuestal","responsable":"Equipo PPTO","fecha_fin":"2025-09-17","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Revisión de Estándares corporativos para monitoreo de Convenios","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"2025-11-30","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Contratos & Convenios","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Revisión documental de convenios hasta la fecha (monitoreo interno)","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"2025-12-17","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Contratos & Convenios","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Revisión optimización presupuesto 2026","tipo":"Presupuestal","responsable":"Equipo PPTO","fecha_fin":"2026-01-15","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"Se revisó nuevamente en enero y febrero"},{"asignacion":"Seguimiento administrativo al plan de reinversión de ARL e intermediario","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"2026-03-18","estado":"Vencido","dias_restantes":"-1","grupo":"Gestión HSE","semaforo":"🔴 Rojo","prioridad":"Crítica","dias_retraso":1,"observacion":"18/03/2026: Próxima reunión con Intermediario. Pendiente que el intermediario envíe el PDT con los costos."},{"asignacion":"Seguimiento al plan de comunicaciones y postulaciones","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-10-10","estado":"Extemporáneo","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":7,"observacion":""},{"asignacion":"Seguimiento al tablero de Presidencia (informe HSE)","tipo":"Regulatorio","responsable":"Laura Bermúdez","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Desempeño & Informes","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Pendiente el acceso de Laura al tablero"},{"asignacion":"Seguimiento planes de mejoras (PDM's) de auditorías por vencer","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Auditoría & Conocimiento","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente (primera y tercera semana del mes)"},{"asignacion":"Seguimiento trazabilidad al buzón HSE","tipo":"Estratégico","responsable":"Alexandra Serrano","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Gestión HSE","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente"},{"asignacion":"Seguimiento y resumen de resultados de encuesta de presupuesto","tipo":"Estratégico","responsable":"Equipo PPTO","fecha_fin":"2026-02-20","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Presupuesto","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":"18/02/2026: Fecha de cierre de la encuesta"},{"asignacion":"Socializar a las gerencias resultados de revisión de convenios","tipo":"Mejora Continua","responsable":"Alejandra Suárez","fecha_fin":"2026-01-22","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Contratos & Convenios","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Solicitar actualización Excel de habilitadores (Entorno y Ambiental)","tipo":"Estratégico","responsable":"Ruddy Barragán","fecha_fin":"2025-08-29","estado":"Cumplido","dias_restantes":"Terminado","grupo":"Auditoría & Conocimiento","semaforo":"⚪ Gris","prioridad":"Baja","dias_retraso":0,"observacion":""},{"asignacion":"Soporte a Supervisores Técnicos con carga de otrosí y paper en ARIBA","tipo":"Estratégico","responsable":"Alejandra Suárez","fecha_fin":"","estado":"Sucesiva","dias_restantes":"Reiterante","grupo":"Contratos & Convenios","semaforo":"🔵 Azul","prioridad":"Media","dias_retraso":0,"observacion":"Permanente"}];
+
+const DATA=RAW.filter(d=>d.asignacion&&d.asignacion.trim());
+DATA.forEach(d=>{d.dias_n=isNaN(parseInt(d.dias_restantes))?(['Cumplido','Extemporáneo'].includes(d.estado)?9999:-9999):parseInt(d.dias_restantes);});
+
+const EC={Cumplido:'#22c55e','En progreso':'#3b82f6',Sucesiva:'#8b5cf6',Extemporáneo:'#f59e0b',Vencido:'#ef4444',Revisar:'#f97316','Por Vencer':'#eab308'};
+const TC={Estratégico:'#6366f1',Presupuestal:'#f59e0b',Operativo:'#06b6d4','Mejora Continua':'#ec4899',Regulatorio:'#f97316'};
+const PC=['#6366f1','#3b82f6','#22c55e','#f59e0b','#ec4899','#06b6d4','#8b5cf6','#f97316','#ef4444','#a3e635'];
+const PEM={Cumplido:'p-cu','En progreso':'p-pr',Sucesiva:'p-su',Extemporáneo:'p-ex',Vencido:'p-ve',Revisar:'p-re','Por Vencer':'p-pv'};
+const PTM={Estratégico:'p-es',Presupuestal:'p-ps',Operativo:'p-op','Mejora Continua':'p-mc',Regulatorio:'p-rg'};
+const pE=e=>`<span class="pill ${PEM[e]||'p-ex'}">${e}</span>`;
+const pT=t=>`<span class="pill ${PTM[t]||'p-es'}">${t}</span>`;
+const ini=n=>n.split(/[\s,&+]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+
+let fE='Todos',fT='Todos',fR='',sK='estado',sA=true;
+const fd=()=>DATA.filter(d=>(fE==='Todos'||d.estado===fE)&&(fT==='Todos'||d.tipo===fT)&&(!fR||d.responsable===fR));
+
+function init(){
+  // chips
+  ['Todos','Vencido','Revisar','Por Vencer','En progreso','Sucesiva','Extemporáneo','Cumplido'].forEach(e=>{
+    const c=document.createElement('div');c.className='chip'+(e===fE?' on':'');c.dataset.e=e;c.textContent=e;
+    c.onclick=()=>{fE=e;document.querySelectorAll('#chips-e .chip').forEach(x=>x.classList.toggle('on',x.dataset.e===e));render();};
+    document.getElementById('chips-e').appendChild(c);
+  });
+  ['Todos','Estratégico','Presupuestal','Operativo','Mejora Continua','Regulatorio'].forEach(t=>{
+    const c=document.createElement('div');c.className='chip'+(t===fT?' on':'');c.dataset.t=t;c.textContent=t;
+    c.onclick=()=>{fT=t;document.querySelectorAll('#chips-t .chip').forEach(x=>x.classList.toggle('on',x.dataset.t===t));render();};
+    document.getElementById('chips-t').appendChild(c);
+  });
+  const sel=document.getElementById('sel-resp');
+  [...new Set(DATA.map(d=>d.responsable).filter(Boolean))].sort().forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;sel.appendChild(o);});
+  sel.onchange=()=>{fR=sel.value;render();};
+  [...new Set(DATA.map(d=>d.grupo).filter(Boolean))].sort().forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;document.getElementById('tg').appendChild(o);});
+  render();renderProf();renderEstrat();renderTabla();
+}
+
+function goTab(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');el.classList.add('active');
+}
+function setSort(k,el){sK=k;document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('on'));el.classList.add('on');render();}
+
+function render(){
+  const d=fd();
+  const cu=d.filter(x=>x.estado==='Cumplido').length;
+  const act=d.filter(x=>['En progreso','Sucesiva','Por Vencer','Revisar'].includes(x.estado)).length;
+  const ve=d.filter(x=>x.estado==='Vencido').length;
+  const crit=d.filter(x=>['Crítica','Alta'].includes(x.prioridad)).length;
+  const pct=d.length?Math.round(cu/d.length*100):0;
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi c-tx"><div class="kpi-ico">📋</div><div class="kpi-lbl">Total</div><div class="kpi-val">${d.length}</div><div class="kpi-sub">compromisos</div></div>
+    <div class="kpi c-bl"><div class="kpi-ico">🔄</div><div class="kpi-lbl">Activos</div><div class="kpi-val">${act}</div><div class="kpi-sub">en curso</div></div>
+    <div class="kpi c-gr"><div class="kpi-ico">✅</div><div class="kpi-lbl">Cerrados</div><div class="kpi-val">${cu}</div><div class="kpi-sub">cumplidos</div></div>
+    <div class="kpi c-rd"><div class="kpi-ico">⚠️</div><div class="kpi-lbl">Críticos</div><div class="kpi-val">${crit}</div><div class="kpi-sub">alta prioridad</div></div>
+    <div class="kpi c-rd"><div class="kpi-ico">🚨</div><div class="kpi-lbl">Vencidos</div><div class="kpi-val">${ve}</div><div class="kpi-sub">sin cumplir</div></div>
+    <div class="kpi c-gr"><div class="kpi-ico">📈</div><div class="kpi-lbl">% Cierre</div><div class="kpi-val">${pct}%</div><div class="kpi-sub">sobre total</div></div>`;
+
+  const ec={};d.forEach(x=>ec[x.estado]=(ec[x.estado]||0)+1);
+  const eO=['Vencido','Revisar','Por Vencer','En progreso','Sucesiva','Extemporáneo','Cumplido'];
+  const emx=Math.max(...Object.values(ec),1);
+  const ico={Vencido:'⚠️',Revisar:'🔁','Por Vencer':'⏰','En progreso':'🔵',Sucesiva:'🔄',Extemporáneo:'📌',Cumplido:'✅'};
+  document.getElementById('ch-estado').innerHTML=eO.filter(e=>ec[e]).map(e=>{
+    const dk=['Por Vencer','Extemporáneo','Cumplido'].includes(e);
+    return`<div class="ebar"><div class="el">${ico[e]||''} ${e}</div><div class="et"><div class="ef${dk?' dk':''}" style="width:${Math.max(ec[e]/emx*100,8)}%;background:${EC[e]}">${ec[e]}</div></div></div>`;
+  }).join('');
+
+  const byR={};d.forEach(x=>{if(!byR[x.responsable])byR[x.responsable]={};byR[x.responsable][x.estado]=(byR[x.responsable][x.estado]||0)+1;});
+  const rA=Object.entries(byR).sort((a,b)=>Object.values(b[1]).reduce((s,v)=>s+v,0)-Object.values(a[1]).reduce((s,v)=>s+v,0));
+  const sh=n=>n.split(' ')[0][0]+'.'+n.split(' ').slice(1).join(' ').substring(0,9);
+  document.getElementById('ch-resp').innerHTML=rA.map(([r,c])=>{
+    const tot=Object.values(c).reduce((s,v)=>s+v,0);
+    return`<div class="srow"><div class="sl" title="${r}">${sh(r)}</div><div class="strack">${eO.filter(e=>c[e]).map(e=>`<div class="sseg" title="${e}: ${c[e]}" style="width:${c[e]/tot*100}%;background:${EC[e]}"></div>`).join('')}</div><div class="stot">${tot}</div></div>`;
+  }).join('');
+  document.getElementById('sleg').innerHTML=eO.filter(e=>ec[e]).map(e=>`<div class="sleg-i"><div class="sleg-d" style="background:${EC[e]}"></div>${e}</div>`).join('');
+
+  const tc={};d.forEach(x=>tc[x.tipo]=(tc[x.tipo]||0)+1);
+  document.getElementById('tipo-row').innerHTML=['Estratégico','Presupuestal','Operativo','Mejora Continua','Regulatorio'].map(t=>`<div class="tcard"><div class="tv" style="color:${TC[t]}">${tc[t]||0}</div><div class="tl">${t}</div></div>`).join('');
+
+  const rows=[...d].sort((a,b)=>{let va=sK==='dias_n'?a.dias_n:a[sK],vb=sK==='dias_n'?b.dias_n:b[sK];return typeof va==='number'?va-vb:(va||'').localeCompare(vb||'');});
+  document.getElementById('d-count').textContent=`Detalle (${rows.length} de ${DATA.length})`;
+  document.getElementById('dlist').innerHTML=rows.length?rows.map(x=>`<div class="ditem"><div>${pE(x.estado)}</div><div class="dn" title="${x.asignacion}${x.observacion?' — '+x.observacion:''}">${x.asignacion}</div><div class="dr">${x.responsable}</div><div>${pT(x.tipo)}</div><div class="dd">${x.fecha_fin||'—'} ${x.dias_restantes&&!['Terminado','Reiterante'].includes(x.dias_restantes)?`<span style="color:${parseInt(x.dias_restantes)<0?'#f87171':parseInt(x.dias_restantes)<=15?'#fbbf24':'#6b7280'}">(${x.dias_restantes}d)</span>`:''}</div></div>`).join(''):`<div class="nodata">Sin resultados</div>`;
+}
+
+function renderProf(){
+  const q=(document.getElementById('prof-q').value||'').toLowerCase();
+  const byR={};
+  DATA.forEach(d=>{if(!d.responsable)return;if(!byR[d.responsable])byR[d.responsable]={tasks:[],grupo:d.grupo};byR[d.responsable].tasks.push(d);});
+  let profs=Object.entries(byR).sort((a,b)=>b[1].tasks.length-a[1].tasks.length);
+  if(q)profs=profs.filter(([r])=>r.toLowerCase().includes(q));
+
+  // Summary
+  const totP=profs.length,totT=profs.reduce((s,[,v])=>s+v.tasks.length,0);
+  const totVe=DATA.filter(d=>d.estado==='Vencido').length;
+  const totCu=DATA.filter(d=>d.estado==='Cumplido').length;
+  const avgLoad=totP?Math.round(totT/totP):0;
+  document.getElementById('prof-summary').innerHTML=`
+    <div class="ps-card"><div class="ps-v">${totP}</div><div class="ps-l">Profesionales</div></div>
+    <div class="ps-card"><div class="ps-v">${totT}</div><div class="ps-l">Total asignaciones</div></div>
+    <div class="ps-card"><div class="ps-v" style="color:#22c55e">${totCu}</div><div class="ps-l">Cumplidas</div></div>
+    <div class="ps-card"><div class="ps-v" style="color:#f87171">${totVe}</div><div class="ps-l">Vencidas</div></div>
+    <div class="ps-card"><div class="ps-v">${avgLoad}</div><div class="ps-l">Promedio por prof.</div></div>`;
+
+  document.getElementById('prof-grid').innerHTML=profs.map(([r,{tasks,grupo}],i)=>{
+    const cu=tasks.filter(t=>t.estado==='Cumplido').length;
+    const pr=tasks.filter(t=>t.estado==='En progreso').length;
+    const su=tasks.filter(t=>t.estado==='Sucesiva').length;
+    const ve=tasks.filter(t=>t.estado==='Vencido').length;
+    const ex=tasks.filter(t=>t.estado==='Extemporáneo').length;
+    const re=tasks.filter(t=>['Revisar','Por Vencer'].includes(t.estado)).length;
+    const tot=tasks.length;
+    const pct=tot?Math.round(cu/tot*100):0;
+    const color=PC[i%PC.length];
+    const segs=[{v:cu,c:'#22c55e'},{v:pr,c:'#3b82f6'},{v:su,c:'#8b5cf6'},{v:re,c:'#eab308'},{v:ex,c:'#f59e0b'},{v:ve,c:'#ef4444'}].filter(s=>s.v>0).map(s=>`<div class="pc-seg" style="width:${s.v/tot*100}%;background:${s.c}"></div>`).join('');
+    const active=tasks.filter(t=>['Vencido','Por Vencer','Revisar','En progreso'].includes(t.estado)).sort((a,b)=>a.dias_n-b.dias_n).slice(0,5);
+    return`<div class="pcard">
+      <div class="pc-head">
+        <div class="pc-av" style="background:${color}">${ini(r)}</div>
+        <div class="pc-info"><div class="pc-name">${r}</div><div class="pc-grp">${grupo||'—'}</div></div>
+        <div class="pc-badge">${tot}</div>
+      </div>
+      <div class="pc-stats">
+        <div class="pc-stat"><div class="pc-sv" style="color:#22c55e">${cu}</div><div class="pc-sl">Cumplidos</div></div>
+        <div class="pc-stat"><div class="pc-sv" style="color:#60a5fa">${pr+su}</div><div class="pc-sl">Activos</div></div>
+        <div class="pc-stat"><div class="pc-sv" style="color:${ve>0?'#f87171':'#6b7280'}">${ve}</div><div class="pc-sl">Vencidos</div></div>
+        <div class="pc-stat"><div class="pc-sv" style="color:${pct>=70?'#22c55e':pct>=40?'#fbbf24':'#f87171'}">${pct}%</div><div class="pc-sl">Cierre</div></div>
+      </div>
+      <div class="pc-bar">
+        <div class="pc-bl"><span>Distribución</span><span>${pct}% cumplimiento</span></div>
+        <div class="pc-track">${segs}</div>
+      </div>
+      ${ve>0?`<div class="pc-alerta">⚠️ ${ve} compromiso${ve>1?'s':''} vencido${ve>1?'s':''}</div>`:''}
+      ${active.length?`<div class="pc-tasks"><div class="pc-tl">Tareas activas / pendientes</div>${active.map(t=>`<div class="pt-item"><div class="pt-dot" style="background:${EC[t.estado]||'#6b7280'}"></div><div class="pt-name" title="${t.asignacion}">${t.asignacion}</div><div class="pt-date">${t.fecha_fin||'—'}</div></div>`).join('')}</div>`:''}
+    </div>`;
+  }).join('')||`<div class="nodata">Sin resultados</div>`;
+}
+
+function renderEstrat(){
+  const ci=(d,cls='')=>`<div class="ci ${cls}"><div class="ci-top"><div class="ci-name">${d.asignacion}</div>${pE(d.estado)}</div><div class="ci-meta">👤 ${d.responsable} · ${d.grupo} · ${d.fecha_fin||'Sin fecha'}</div>${d.observacion?`<div class="ci-obs">${d.observacion}</div>`:''}</div>`;
+  const ve=DATA.filter(d=>d.estado==='Vencido');
+  document.getElementById('s-crit').innerHTML=ve.length?ve.map(d=>ci(d)).join(''):`<div class="nodata">✅ Sin vencidos</div>`;
+  const prox=[...DATA.filter(d=>d.estado==='Por Vencer'),...DATA.filter(d=>d.estado==='En progreso'&&d.dias_n>=0&&d.dias_n<=15).sort((a,b)=>a.dias_n-b.dias_n)];
+  document.getElementById('s-prox').innerHTML=prox.length?prox.map(d=>ci(d,'am')).join(''):`<div class="nodata">Sin compromisos próximos a vencer</div>`;
+  const rev=DATA.filter(d=>d.estado==='Revisar');
+  document.getElementById('s-rev').innerHTML=rev.length?rev.map(d=>ci(d,'am')).join(''):`<div class="nodata">Sin items en revisión</div>`;
+  const cum=DATA.filter(d=>d.estado==='Cumplido'&&d.fecha_fin).sort((a,b)=>b.fecha_fin.localeCompare(a.fecha_fin)).slice(0,8);
+  document.getElementById('s-cum').innerHTML=cum.map(d=>ci(d,'gr')).join('');
+}
+
+let tK='estado',tA=true;
+function ts(k){tK===k?tA=!tA:(tK=k,tA=true);renderTabla();}
+function renderTabla(){
+  const q=(document.getElementById('tq').value||'').toLowerCase();
+  const te=document.getElementById('te').value,tg=document.getElementById('tg').value,tt=document.getElementById('tt').value;
+  let rows=DATA.filter(d=>{
+    if(te&&d.estado!==te)return false;
+    if(tg&&d.grupo!==tg)return false;
+    if(tt&&d.tipo!==tt)return false;
+    if(q&&![d.asignacion,d.responsable,d.grupo].some(f=>f&&f.toLowerCase().includes(q)))return false;
+    return true;
+  }).sort((a,b)=>{const va=tK==='dias_n'?a.dias_n:a[tK],vb=tK==='dias_n'?b.dias_n:b[tK];return tA?(typeof va==='number'?va-vb:(va||'').localeCompare(vb||'')):(typeof va==='number'?vb-va:(vb||'').localeCompare(va||''));});
+  document.getElementById('tcnt').textContent=`${rows.length} de ${DATA.length} compromisos`;
+  document.getElementById('tbody').innerHTML=rows.length?rows.map(d=>`<tr><td>${pE(d.estado)}</td><td class="tc-name" title="${d.asignacion}">${d.asignacion}</td><td>${d.grupo}</td><td>${d.responsable}</td><td>${pT(d.tipo)}</td><td style="white-space:nowrap">${d.fecha_fin||'—'}</td><td style="text-align:center;color:${d.dias_n<0?'#f87171':d.dias_n<=15?'#fbbf24':'#6b7280'}">${d.dias_restantes||'—'}</td><td class="tc-obs" title="${d.observacion}">${d.observacion||'—'}</td></tr>`).join(''):`<tr><td colspan="8" class="nodata">Sin resultados</td></tr>`;
+}
+
+init();
+</script>
+</body>
+</html>
